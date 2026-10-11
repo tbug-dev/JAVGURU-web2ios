@@ -1,0 +1,17 @@
+# XcodeGen 生成物
+JavGuru.xcodeproj/
+JavGuru/Info.plist
+
+# 构建产物
+build/
+build2/
+DerivedData/
+*.ipa
+*.dSYM.zip
+
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
