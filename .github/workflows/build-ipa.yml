@@ -1,7 +1,7 @@
 name: Build Unsigned IPA
 
 # 什么时候自动构建：
-#  1) 往 main / master 分支推代码时（首次上传仓库就会自动跑一次）
+#  1) 往 main / master 分支推代码时
 #  2) 在 Actions 页面手动点 "Run workflow"
 on:
   push:
@@ -67,22 +67,19 @@ jobs:
           (cd build && zip -qry ../JavGuru-unsigned.ipa Payload)
           ls -lh JavGuru-unsigned.ipa
 
-      - name: 上传构建产物
-        uses: actions/upload-artifact@v4
-        with:
-          name: JavGuru-unsigned-ipa
-          path: JavGuru-unsigned.ipa
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: 发布到 Releases（可直接下载 .ipa）
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+      # 注意：故意不用 actions/upload-artifact —— 它会占用 Actions Artifacts 存储额度
+      # （免费账号只有 500MB，很容易撞上限导致构建失败）。
+      # 改成发布到 Releases：存储独立计算，而且下载下来就是 IPA 本体，不会被再套一层 zip。
+      - name: 发布到 Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh release view unsigned-latest >/dev/null 2>&1 || gh release create unsigned-latest \
             --title "Unsigned IPA (latest)" \
-            --notes "未签名 IPA。下载后用你自己的证书重签后安装。"
+            --notes "jav.guru iOS 外壳的未签名 IPA，自动构建产物。下载后用你自己的证书重签即可安装。"
           gh release upload unsigned-latest JavGuru-unsigned.ipa --clobber
-          echo "下载地址: https://github.com/$GITHUB_REPOSITORY/releases/tag/unsigned-latest"
+          echo ""
+          echo "=========================================="
+          echo " 下载地址: https://github.com/$GITHUB_REPOSITORY/releases/tag/unsigned-latest"
+          echo "=========================================="

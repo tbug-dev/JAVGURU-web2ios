@@ -74,10 +74,9 @@ GitHub 免费提供 macOS 虚拟机，跑一次大约 3 分钟，就能直接拿
    你会看到 **Build Unsigned IPA** 正在跑，大约 3 分钟变成绿色对勾。
 
 4. **下载 IPA**
-   有两种方式：
-   - **Actions 页面**：点进那次运行，最下方 **Artifacts** 里有 `JavGuru-unsigned-ipa`，下载得到一个 **zip**，解压后里面才是 `JavGuru-unsigned.ipa`。
-   - **Releases 页面（更推荐）**：手动触发构建（Actions → Build Unsigned IPA → Run workflow）时，会额外发布到 Releases。
-     打开 `https://github.com/你的用户名/仓库名/releases/tag/unsigned-latest`，点 `JavGuru-unsigned.ipa` 直接下载，不会被打包成 zip。
+   构建成功后会自动发布到 Releases，打开：
+   `https://github.com/你的用户名/仓库名/releases/tag/unsigned-latest`
+   点 `JavGuru-unsigned.ipa` 直接下载。拿到手就是 IPA 本体，不用解压。
 
 5. **自签安装**
    用你手上的签名工具重签这个 IPA 即可。参考第五节的说明。
@@ -86,11 +85,13 @@ GitHub 免费提供 macOS 虚拟机，跑一次大约 3 分钟，就能直接拿
 
 - **公开仓库**：macOS 分钟数完全免费，随便跑。
 - **私有仓库**：免费账号每月 2000 分钟，但 macOS 计时按 **10 倍** 折算，相当于每月 200 分钟 ≈ 60 多次构建，个人用完全够。
+- 本流水线**不使用 Actions Artifacts 存储**（免费额度只有 500MB，撞上限会让构建直接失败），产物直接发到 Releases，不占这部分额度。
 
 ### 如果云端构建失败
 
 - 报错 `The runner has been deprecated` 之类 → 打开 `.github/workflows/build-ipa.yml`，把 `runs-on: macos-15` 换成 `macos-14`。
 - 报错 `xcodegen: command not found` → 说明 `brew install xcodegen` 那一步没成功，重新跑一次即可（GitHub 网络偶尔抽风）。
+- 编译和打包都成功、只有最后「发布到 Releases」报权限错 → 到仓库 Settings → Actions → General → Workflow permissions，选 **Read and write permissions**，再重新跑一次。
 - 其他报错 → 把 Actions 里的红色日志贴给我，我来改。
 
 ---
